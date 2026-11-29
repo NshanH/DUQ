@@ -7152,6 +7152,9 @@ function duqRibbon(land){
     v280 (the user: «kak to pixeli vidno»): the canvas covers only the band (and the capsule) and draws at the screen's own pixel density
     (≤ 2, 4 M pixels at most); v278 drew the whole screen within the component's 2.4 M budget — 1.18× on a 2× screen, so the thin bright
     edges came out stepped.
+    v281 (the user picked «59 · Диагональ» of the board 55–59): the component's own framing — its ribbons right across the screen,
+    centred, scaled by the screen's height and tilted −.32; under the type (the header, the headline, the numbers) they sink to a
+    shadow (×.18), so it still reads. The canvas covers the screen again, at the screen's density (≤ 2, 7.2 M pixels at most).
     — the market lives on in the type: click YES / NO (or press Y / N) to make your call; every ~21 s the market closes, the winning
       word fills with its colour and the rest dims; the button MAKE YOUR CALL enters the app; the numbers are live. */
  const reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -7172,8 +7175,8 @@ function duqRibbon(land){
  {let n=0;words.forEach(w=>{const t=w.textContent;w.textContent='';for(const ch of t){const s=document.createElement('span');s.className='rb-ch';s.textContent=ch;s.style.transitionDelay=(70+n*24)+'ms';n++;w.appendChild(s)}})}
  const clamp=(v,a,b)=>v<a?a:v>b?b:v,outE=t=>1-Math.pow(1-t,3);
  /* ---- the layout: the headline fills the landing's column; the metal runs in the band between it and the numbers ---- */
- let W=0,H=0,DPR=1,F=150,capH=128,b0=0,b2=0,colL=0,colR=0,phone=false,BD=190,footTop=0,xY=0,xN=0,CH=72,CF=19,LENS=[0,0,0,0],lensK=1.06,RS=128,ZT=0,ZB=0,BC=0,BH=1,FADE=40,CT=0,CB=1;
- const TILT=-.08;   /* the component tilts its ribbons −.32 across a 16:9 box; across our wide band that would run them into the type */
+ let W=0,H=0,DPR=1,F=150,capH=128,b0=0,b2=0,colL=0,colR=0,phone=false,BD=190,footTop=0,xY=0,xN=0,CH=72,CF=19,LENS=[0,0,0,0],lensK=1.06,RS=128,BC=0,BH=1,CT=0,CB=1,TB=[[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+ const TILT=-.32;   /* v281: the component's own tilt (v278–v280 ran them flatter, −.08, in a band under the headline) */
  const mctx=document.createElement('canvas').getContext('2d');
  function capOf(f){mctx.font='400 '+f+'px Anton';const m=mctx.measureText('H');return m.actualBoundingBoxAscent||f*.86}
  function layout(){if(root.hidden)return;
@@ -7200,14 +7203,17 @@ function duqRibbon(land){
   LENS=[bx+CW/2,by+CH/2,CW/2,CH/2];   /* the lens = the capsule */
   root.style.setProperty('--rb-bx',Math.round(bx)+'px');root.style.setProperty('--rb-by',Math.round(by)+'px');
   const ry=words[5].getBoundingClientRect(),rn=words[7].getBoundingClientRect();xY=ry.left+ry.width/2;xN=rn.left+rn.width/2;
-  /* v278: the metal's band — from just under the headline to just over the numbers; the ribbons are scaled to its height and fade
-     out before its edges, so the type always stays clear */
-  ZT=b2+(phone?8:12);ZB=footTop-(phone?8:12);BH=Math.max(60,ZB-ZT);BC=(ZT+ZB)/2;FADE=Math.min(phone?30:46,BH*.16);
-  /* v280: the canvas = the band (and the capsule) only, at the screen's own density — at most 2 device pixels per CSS pixel, 4 M in all */
-  CT=Math.floor(Math.min(ZT,LENS[1]-LENS[3])-2);CB=Math.ceil(Math.max(ZB,LENS[1]+LENS[3])+2);
-  DPR=Math.min(window.devicePixelRatio||1,2,Math.sqrt(4e6/Math.max(1,W*(CB-CT))));
-  cv.style.top=CT+'px';cv.style.height=(CB-CT)+'px';
-  cv.width=Math.max(1,Math.floor(W*DPR));cv.height=Math.max(1,Math.floor((CB-CT)*DPR))}
+  /* v281: the component's own framing — the whole screen, centred, scaled by its height; the type's boxes (the header, the headline's
+     words, the numbers) are where the metal sinks to a shadow */
+  /* on a phone the headline fills the middle: the diagonal runs lower, through the gap between the button and the numbers, scaled to the width */
+  if(phone){BC=(LENS[1]+LENS[3]+footTop)/2;BH=Math.min(H,W*1.1)}else{BC=H/2;BH=H}CT=0;CB=H;
+  {const hd=land.querySelector('.header'),hb=hd?hd.getBoundingClientRect().bottom:hdr,sr=root.querySelector('.rb-stats').getBoundingClientRect();let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+   words.forEach(w=>{const r=w.getBoundingClientRect();if(r.width>0){x0=Math.min(x0,r.left);x1=Math.max(x1,r.right);y0=Math.min(y0,r.top);y1=Math.max(y1,r.bottom)}});
+   TB=[[0,0,W,hb+4],[x0-14,y0-6,x1+14,y1+2],[sr.left-14,sr.top-10,sr.right+14,sr.bottom+8]]}
+  /* the screen's own density, as v280: at most 2 device pixels per CSS pixel, 7.2 M in all */
+  DPR=Math.min(window.devicePixelRatio||1,2,Math.sqrt(7.2e6/Math.max(1,W*H)));
+  cv.style.top='0px';cv.style.height=H+'px';
+  cv.width=Math.max(1,Math.floor(W*DPR));cv.height=Math.max(1,Math.floor(H*DPR))}
  /* ---- the market: one share (bets) and its cycle ---- */
  const BET=16,CLOSE=1,RES=2.7,NXT=1.5;
  let T=0,mt=0,pt=0,phase='bet',mi=0,mk=MK[0],p=.64,pS=.64,goal=.62,flipAt=-1,winner=1,nextBet=.4,vol=2.41e6,calls=18240,reveal=1.1,revealT=-1,hov=false,running=false,raf=0,last=0,ready=false,wonOn=false;
@@ -7257,7 +7263,11 @@ uniform vec2 u_light;
 uniform vec3 u_f0;
 uniform vec3 u_band;
 uniform float u_tilt;
-uniform vec3 u_zone;
+uniform vec4 u_hd;
+uniform vec4 u_hl;
+uniform vec4 u_st;
+uniform vec3 u_fe;
+uniform vec3 u_rr;
 uniform vec4 u_lens;
 uniform float u_lensK;
 uniform float u_reveal;
@@ -7349,7 +7359,6 @@ vec4 scene(vec2 frag) {
   float px = 1.0 / u_band.z;
   vec2 p = rotate((frag - u_band.xy) * px, u_tilt);
   vec2 m = rotate((u_mouse - u_band.xy) * px, u_tilt);
-  m.y = clamp(m.y, -0.4, 0.4);
   float t = u_time;
 
   vec3 L = normalize(vec3(u_light, 0.85));
@@ -7434,9 +7443,16 @@ vec4 scene(vec2 frag) {
   return vec4(col, alpha);
 }
 
-/* DUQ: the band fades out before the type (u_zone: its top and bottom in GL pixels, then the fade) */
-float band(float y) {
-  return smoothstep(u_zone.y, u_zone.y + u_zone.z, y) * (1.0 - smoothstep(u_zone.x - u_zone.z, u_zone.x, y));
+/* DUQ v281: under the type the metal sinks to a shadow — the boxes of the header, the headline and the numbers (GL pixels), feathered */
+float sdb(vec2 f, vec4 b, float r) {
+  vec2 c = (b.xy + b.zw) * 0.5;
+  vec2 h = (b.zw - b.xy) * 0.5;
+  r = min(r, min(h.x, h.y));
+  vec2 d = abs(f - c) - h + r;
+  return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r;
+}
+float under(vec2 f) {
+  return max(1.0 - smoothstep(0.0, u_fe.x, sdb(f, u_hd, u_rr.x)), max(1.0 - smoothstep(0.0, u_fe.y, sdb(f, u_hl, u_rr.y)), 1.0 - smoothstep(0.0, u_fe.z, sdb(f, u_st, u_rr.z))));
 }
 
 void main() {
@@ -7446,8 +7462,8 @@ void main() {
   float sdl = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - u_lens.w;
   float ins = 1.0 - smoothstep(-1.0, 1.0, sdl);
   vec2 g = u_lens.xy + (frag - u_lens.xy) / u_lensK;
-  float bo = band(frag.y) * (1.0 - ins);
-  float bi = band(g.y) * ins;
+  float bo = (1.0 - 0.82 * under(frag)) * (1.0 - ins);
+  float bi = ins;
   /* the ribbons come in from the left with the version */
   float rv = 1.0 - smoothstep(u_reveal - 0.08, u_reveal, frag.x / u_resolution.x);
   vec4 o = vec4(0.0);
@@ -7470,7 +7486,7 @@ void main() {
   catch(e){glFail=true;gl=null;if(window.console)console.warn('version 4 metal:',e&&e.message||e);return}
   gl.useProgram(prog);buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
   const ap=gl.getAttribLocation(prog,'a_position');gl.enableVertexAttribArray(ap);gl.vertexAttribPointer(ap,2,gl.FLOAT,false,0,0);
-  for(const [k,n] of [['res','u_resolution'],['time','u_time'],['count','u_count'],['iri','u_iridescence'],['pull','u_pull'],['dark','u_dark'],['mouse','u_mouse'],['light','u_light'],['f0','u_f0'],['band','u_band'],['tilt','u_tilt'],['zone','u_zone'],['lens','u_lens'],['lensK','u_lensK'],['reveal','u_reveal']])loc[k]=gl.getUniformLocation(prog,n);
+  for(const [k,n] of [['res','u_resolution'],['time','u_time'],['count','u_count'],['iri','u_iridescence'],['pull','u_pull'],['dark','u_dark'],['mouse','u_mouse'],['light','u_light'],['f0','u_f0'],['band','u_band'],['tilt','u_tilt'],['hd','u_hd'],['hl','u_hl'],['st','u_st'],['fe','u_fe'],['rr','u_rr'],['lens','u_lens'],['lensK','u_lensK'],['reveal','u_reveal']])loc[k]=gl.getUniformLocation(prog,n);
   gl.uniform3fv(loc.f0,hexLin(SM.color));
   /* v279: the Higgsfield chrome balls — the dark studio on unit 0, the white one on unit 1 */
   loc.matD=gl.getUniformLocation(prog,'u_matD');loc.matL=gl.getUniformLocation(prog,'u_matL');loc.hf=gl.getUniformLocation(prog,'u_hf');gl.uniform1i(loc.matD,0);gl.uniform1i(loc.matL,1);
@@ -7484,7 +7500,9 @@ void main() {
   gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(prog);
   gl.uniform2f(loc.res,cv.width,cv.height);gl.uniform1f(loc.time,ST*SM.speed*3+11);gl.uniform1f(loc.count,SM.ribbons);gl.uniform1f(loc.iri,SM.iridescence);
   gl.uniform1f(loc.pull,pull);gl.uniform1f(loc.dark,dark);gl.uniform2f(loc.mouse,ms.x*kx,(CB-ms.y)*ky);gl.uniform2f(loc.light,li.x,li.y);
-  gl.uniform3f(loc.band,W/2*kx,(CB-BC)*ky,BH*ky);gl.uniform1f(loc.tilt,TILT);gl.uniform3f(loc.zone,(CB-ZT)*ky,(CB-ZB)*ky,FADE*ky);
+  gl.uniform3f(loc.band,W/2*kx,(CB-BC)*ky,BH*ky);gl.uniform1f(loc.tilt,TILT);
+  {const bx=b=>[b[0]*kx,(CB-b[3])*ky,b[2]*kx,(CB-b[1])*ky];gl.uniform4fv(loc.hd,bx(TB[0]));gl.uniform4fv(loc.hl,bx(TB[1]));gl.uniform4fv(loc.st,bx(TB[2]));gl.uniform3f(loc.fe,(phone?40:50)*ky,(phone?60:110)*ky,(phone?40:70)*ky);gl.uniform3f(loc.rr,0,(phone?24:60)*ky,(phone?16:30)*ky)}   /* soft, rounded shadows: a straight edge showed where a ribbon left the headline's box */
+  
   gl.uniform4f(loc.lens,LENS[0]*kx,(CB-LENS[1])*ky,LENS[2]*kx,LENS[3]*ky);gl.uniform1f(loc.lensK,lensK);gl.uniform1f(loc.reveal,reveal);gl.uniform1f(loc.hf,hfOk);
   gl.drawArrays(gl.TRIANGLES,0,6)}
  function frame(ts){if(!running)return;raf=requestAnimationFrame(frame);const now=ts/1000,dt=last?Math.min(.05,now-last):1/60;last=now;step(dt);draw()}
@@ -7505,7 +7523,7 @@ void main() {
  root.addEventListener('click',e=>{const w=e.target.closest&&e.target.closest('.rb-w[data-rbside]');if(w)commit(w.dataset.rbside==='yes')});
  const setHov=v=>{hov=v;if(!running){lensK=v?1.32:1.06;draw()}};badge.addEventListener('pointerenter',()=>setHov(true));badge.addEventListener('pointerleave',()=>setHov(false));badge.addEventListener('focus',()=>setHov(true));badge.addEventListener('blur',()=>setHov(false));
  let rt=0;window.addEventListener('resize',()=>{if(!ready||root.hidden)return;clearTimeout(rt);rt=setTimeout(()=>{layout();if(!running)draw()},100)});
- window.duqRibbonDbg=()=>({phase,mt,pt,p,pS,mk:mk[0],W,H,F,RS,capH,b2,footTop,LENS,lensK,band:[Math.round(ZT),Math.round(ZB),Math.round(BC),Math.round(BH),Math.round(FADE)],DPR:+DPR.toFixed(3),cv:[cv.width,cv.height],canvas:[CT,CB],dark:+dark.toFixed(2),pull:+pull.toFixed(2),ST:+ST.toFixed(2),reveal,running,gl:!!gl,glFail,hf:hfOk});   /* preview aid */
+ window.duqRibbonDbg=()=>({phase,mt,pt,p,pS,mk:mk[0],W,H,F,RS,capH,b2,footTop,LENS,lensK,boxes:TB.map(b=>b.map(Math.round)),DPR:+DPR.toFixed(3),cv:[cv.width,cv.height],canvas:[CT,CB],dark:+dark.toFixed(2),pull:+pull.toFixed(2),ST:+ST.toFixed(2),reveal,running,gl:!!gl,glFail,hf:hfOk});   /* preview aid */
  return{root,show,start,stop,commit};
 }
 
