@@ -7159,6 +7159,7 @@ function duqRibbon(land){
     (×.4, its shadows too) — it sinks into the background like an embossing; under the type it stays a shadow of that.
     v287 (the user, after the fan: «revert i sdelai nemnogo tonkim»): back to the diagonal of v285, the ribbons a little thinner —
     their width ×.75 («немного» = a quarter, not a half).
+    v288 (the user: «nemno go toje»): a little thinner again — another quarter off, the width ×.56 of the component's.
     — the market lives on in the type: click YES / NO (or press Y / N) to make your call; every ~21 s the market closes, the winning
       word fills with its colour and the rest dims; the button MAKE YOUR CALL enters the app; the numbers are live. */
  const reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -7368,7 +7369,7 @@ vec4 scene(vec2 frag) {
   vec3 L = normalize(vec3(u_light, 0.85));
   float count = u_count;
   float spread = mix(0.0, 0.3, clamp((count - 1.0) / 4.0, 0.0, 1.0)) + 0.08 * step(1.5, count);
-  float baseWidth = mix(0.13, 0.075, clamp((count - 1.0) / 4.0, 0.0, 1.0)) * 0.75;   /* v287: a little thinner */
+  float baseWidth = mix(0.13, 0.075, clamp((count - 1.0) / 4.0, 0.0, 1.0)) * 0.56;   /* v287: a little thinner (×.75); v288: a little more (×.56) */
 
   vec3 col = vec3(0.0);
   float alpha = 0.0;
