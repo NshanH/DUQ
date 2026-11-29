@@ -7160,6 +7160,8 @@ function duqRibbon(land){
     v283 (the user: «4 variant dobav tot bg chto v 3em»): version 4 stands on version 3's ground — the landing's own background and the
     Default dot-crowd field (the field keeps off version 4's own type and gathers at its YES / NO, window.duqRibbonTargets); and,
     as version 3, version 4 rides the field's 20 s round (its share, close and winner), so the crowds and the words agree.
+    v284 (the user: «bez blikov tolko color»): the ribbons lose their reflections, glints, rainbow and shadows — one flat colour each
+    (chrome tint #F2F3F5 on dark, graphite #8E9096 on light, the farther ones a shade darker), still at 40 % over version 3's ground.
     — the market lives on in the type: click YES / NO (or press Y / N) to make your call; every ~21 s the market closes, the winning
       word fills with its colour and the rest dims; the button MAKE YOUR CALL enters the app; the numbers are live. */
  const reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -7409,53 +7411,15 @@ vec4 scene(vec2 frag) {
     float hw = baseWidth * (0.82 + 0.22 * sin(0.9 * x + 0.35 * tk + 2.3 * k));
     float proj = hw * max(abs(ct), 0.035);
 
-    float sd = d + 0.045;
-    float shadowW = proj + 0.05;
-    float shadow = (1.0 - smoothstep(0.35, 1.0, abs(sd) / shadowW)) * mix(0.2, 0.32, u_dark);
-    col *= 1.0 - shadow;
-    alpha = alpha + shadow * (1.0 - alpha);
-
     float v = d / (ct >= 0.0 ? proj : -proj);
     float aa = 1.2 * px / proj;
     float cover = 1.0 - smoothstep(1.0 - aa, 1.0 + aa, abs(v));
     if (cover <= 0.0) continue;
 
-    vec3 T = normalize(vec3(1.0, slope, 0.0));
-    vec3 N2 = normalize(vec3(-slope, 1.0, 0.0));
-    vec3 B = ct * N2 + st * vec3(0.0, 0.0, 1.0);
-    vec3 n = -st * N2 + ct * vec3(0.0, 0.0, 1.0);
-
-    float roll = v * 0.45 + v * v * v * 0.5;
-    float ripple = sin(x * 13.0 - tk * 2.2 + k * 3.1) * 0.06 + sin(x * 31.0 + tk * 1.3 + k) * 0.015;
-    float grain = lines(v * 34.0 + k * 17.0, k) - 0.5;
-    n = normalize(n + B * (roll + grain * 0.015) + T * ripple);
-    float edge = smoothstep(0.14, 0.03, abs(ct));
-    vec3 rim = B * (st >= 0.0 ? 1.0 : -1.0) + vec3(0.0, 0.2, 0.0);
-    n = normalize(mix(n, normalize(rim), edge));
-    float back = step(n.z, 0.0);
-    n *= 1.0 - 2.0 * back;
-
-    vec3 r = reflect(vec3(0.0, 0.0, -1.0), n);
-    vec3 env = studio(r, t);
-    if (u_hf > 0.0) env = mix(env, studioHF(n, t), u_hf);
-
-    float facing = clamp(n.z, 0.0, 1.0);
-    vec3 F = u_f0 + (1.0 - u_f0) * pow(1.0 - facing, 5.0);
-
-    float film = 0.5 + 0.5 * sin(x * 1.6 + v * 0.9 + tk * 0.35 + k * 1.9);
-    vec3 rainbow = 0.5 + 0.5 * cos(TAU * (film * 1.6 + facing * 1.1 + vec3(0.0, 0.33, 0.67)));
-    rainbow = 0.2 + 0.8 * rainbow;
-    rainbow /= max(dot(rainbow, vec3(0.2126, 0.7152, 0.0722)), 0.2);
-    float sheen = u_iridescence * (0.45 + 0.55 * (1.0 - facing));
-    F *= mix(vec3(1.0), rainbow, sheen);
-
-    float rl = max(dot(r, L), 0.0);
-    float spec = pow(rl, 90.0) * 5.0 + pow(rl, 14.0) * 0.55;
-
-    vec3 lit = env * F + spec * F;
-    lit *= mix(1.0, 0.72, back) * (0.94 + grain * 0.12);
-    lit *= mix(0.86, 1.0, f);
-    vec3 rgb = linearToSrgb(tonemap(lit * 1.05));
+    /* v284 (the user: «bez blikov tolko color»): no reflections, glints, rainbow or contact shadow — each ribbon one flat colour:
+       the component's chrome tint on the dark ground, its graphite on the light one; the farther ribbons a shade darker, as the
+       component's own depth cue, so where they cross they still read as separate ribbons */
+    vec3 rgb = mix(vec3(0.557, 0.565, 0.588), vec3(0.949, 0.953, 0.961), u_dark) * mix(0.86, 1.0, f);
 
     col = col * (1.0 - cover) + rgb * cover;
     alpha = alpha * (1.0 - cover) + cover;
