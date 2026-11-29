@@ -8080,6 +8080,8 @@ function duqRibbon(land){
     v281 (the user picked «59 · Диагональ» of the board 55–59): the component's own framing — its ribbons right across the screen,
     centred, scaled by the screen's height and tilted −.32; under the type (the header, the headline, the numbers) they sink to a
     shadow (×.18), so it still reads. The canvas covers the screen again, at the screen's density (≤ 2, 7.2 M pixels at most).
+    v282 (the user: «kak to ochen shumno viglyadit» → the board 60–64 → «60 · Тише»): the same diagonal, the metal 2.5× quieter
+    (×.4, its shadows too) — it sinks into the background like an embossing; under the type it stays a shadow of that.
     — the market lives on in the type: click YES / NO (or press Y / N) to make your call; every ~21 s the market closes, the winning
       word fills with its colour and the rest dims; the button MAKE YOUR CALL enters the app; the numbers are live. */
  const reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -8395,7 +8397,7 @@ void main() {
   if (bo * rv > 0.0) o += scene(frag) * bo;
   /* behind the capsule's label the metal is seen as through smoked glass (dark) or frosted glass (light), so the label always reads */
   if (bi * rv > 0.0) { vec4 l = scene(g); l.rgb = mix(l.rgb * 0.42, l.rgb * 0.45 + l.a * 0.55, 1.0 - u_dark); o += l * bi; }
-  o *= rv;
+  o *= rv * 0.4;   /* v282: «Тише» — the metal at 40 %, the background rather than a picture */
   float dither = (hash(frag + fract(u_time) * 91.0) - 0.5) / 255.0;
   o.rgb += dither * o.a;
   o.a = clamp(o.a + dither * step(0.0005, o.a) * 1.5, 0.0, 1.0);
