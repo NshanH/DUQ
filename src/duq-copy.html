@@ -7162,6 +7162,8 @@ function duqRibbon(land){
     v288 (the user: «nemno go toje»): a little thinner again — another quarter off, the width ×.56 of the component's.
     v289 (the user: «dai versi gde nemnogo est cvetov» → the board 70–74 → «70»): a little colour, by side — the top ribbon's metal a
     shade of YES green (#3FD69C), the bottom one's a shade of NO red (#F26464), the middle one stays steel; still 40 %.
+    v290 (the user: «nemnogo yarche cveta»): the YES / NO colours a little brighter — the two coloured ribbons ×1.3 light, and on
+    the light theme the tint at 65 % instead of 50 %.
     — the market lives on in the type: click YES / NO (or press Y / N) to make your call; every ~21 s the market closes, the winning
       word fills with its colour and the rest dims; the button MAKE YOUR CALL enters the app; the numbers are live. */
  const reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -7431,7 +7433,8 @@ vec4 scene(vec2 frag) {
     float facing = clamp(n.z, 0.0, 1.0);
     /* v289: the top ribbon's metal a shade of YES, the bottom one's a shade of NO, the middle steel */
     vec3 f0k = count > 1.5 ? (k < 0.5 ? u_tN : (k > count - 1.5 ? u_tY : u_f0)) : u_f0;
-    f0k = mix(u_f0, f0k, mix(0.5, 1.0, u_dark));   /* on the light ground the white studio shows the tint at full strength: half of it there */
+    f0k = mix(u_f0, f0k, mix(0.65, 1.0, u_dark));   /* on the light ground the white studio shows the tint at full strength: less of it there (v289 .5, v290 .65) */
+    float tb = (count > 1.5 && (k < 0.5 || k > count - 1.5)) ? 1.3 : 1.0;   /* v290: the coloured ribbons a little brighter */
     vec3 F = f0k + (1.0 - f0k) * pow(1.0 - facing, 5.0);
 
     float film = 0.5 + 0.5 * sin(x * 1.6 + v * 0.9 + tk * 0.35 + k * 1.9);
@@ -7446,7 +7449,7 @@ vec4 scene(vec2 frag) {
 
     vec3 lit = env * F + spec * F;
     lit *= mix(1.0, 0.72, back) * (0.94 + grain * 0.12);
-    lit *= mix(0.86, 1.0, f);
+    lit *= mix(0.86, 1.0, f) * tb;
     vec3 rgb = linearToSrgb(tonemap(lit * 1.05));
 
     col = col * (1.0 - cover) + rgb * cover;
