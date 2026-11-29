@@ -8082,9 +8082,8 @@ function duqRibbon(land){
     shadow (×.18), so it still reads. The canvas covers the screen again, at the screen's density (≤ 2, 7.2 M pixels at most).
     v282 (the user: «kak to ochen shumno viglyadit» → the board 60–64 → «60 · Тише»): the same diagonal, the metal 2.5× quieter
     (×.4, its shadows too) — it sinks into the background like an embossing; under the type it stays a shadow of that.
-    v286 (the user: «dai 5 variantov diaganala» → the board 65–69 → «68 · Веер»): the diagonal becomes a fan — three single ribbons
-    out of the bottom-left corner (a point just off the screen), spread from −.14 to −.78 rad, each its own round of the component's
-    waves; still 40 %, the Higgsfield studio, a shadow under the type.
+    v287 (the user, after the fan: «revert i sdelai nemnogo tonkim»): back to the diagonal of v285, the ribbons a little thinner —
+    their width ×.75 («немного» = a quarter, not a half).
     — the market lives on in the type: click YES / NO (or press Y / N) to make your call; every ~21 s the market closes, the winning
       word fills with its colour and the rest dims; the button MAKE YOUR CALL enters the app; the numbers are live. */
  const reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -8105,8 +8104,8 @@ function duqRibbon(land){
  {let n=0;words.forEach(w=>{const t=w.textContent;w.textContent='';for(const ch of t){const s=document.createElement('span');s.className='rb-ch';s.textContent=ch;s.style.transitionDelay=(70+n*24)+'ms';n++;w.appendChild(s)}})}
  const clamp=(v,a,b)=>v<a?a:v>b?b:v,outE=t=>1-Math.pow(1-t,3);
  /* ---- the layout: the headline fills the landing's column; the metal runs in the band between it and the numbers ---- */
- let W=0,H=0,DPR=1,F=150,capH=128,b0=0,b2=0,colL=0,colR=0,phone=false,BD=190,footTop=0,xY=0,xN=0,CH=72,CF=19,LENS=[0,0,0,0],lensK=1.06,RS=128,BC=0,BH=1,BX=0,CT=0,CB=1,TB=[[0,0,0,0],[0,0,0,0],[0,0,0,0]];
- const TILT=-.14,TILT1=-.78;   /* v286 «Веер»: the fan's flattest and steepest rays (v281–v285: one diagonal at the component's −.32) */
+ let W=0,H=0,DPR=1,F=150,capH=128,b0=0,b2=0,colL=0,colR=0,phone=false,BD=190,footTop=0,xY=0,xN=0,CH=72,CF=19,LENS=[0,0,0,0],lensK=1.06,RS=128,BC=0,BH=1,CT=0,CB=1,TB=[[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+ const TILT=-.32;   /* v281: the component's own tilt (v278–v280 ran them flatter, −.08, in a band under the headline) */
  const mctx=document.createElement('canvas').getContext('2d');
  function capOf(f){mctx.font='400 '+f+'px Anton';const m=mctx.measureText('H');return m.actualBoundingBoxAscent||f*.86}
  function layout(){if(root.hidden)return;
@@ -8136,8 +8135,7 @@ function duqRibbon(land){
   /* v281: the component's own framing — the whole screen, centred, scaled by its height; the type's boxes (the header, the headline's
      words, the numbers) are where the metal sinks to a shadow */
   /* on a phone the headline fills the middle: the diagonal runs lower, through the gap between the button and the numbers, scaled to the width */
-  /* v286: the fan's pivot just off the bottom-left corner, its scale by the screen's height (as the board's 1440×810 frame: −140, 940, 640) */
-  BX=-.17*H;BC=1.16*H;BH=.79*H;CT=0;CB=H;
+  if(phone){BC=(LENS[1]+LENS[3]+footTop)/2;BH=Math.min(H,W*1.1)}else{BC=H/2;BH=H}CT=0;CB=H;
   {const hd=land.querySelector('.header'),hb=hd?hd.getBoundingClientRect().bottom:hdr,sr=root.querySelector('.rb-stats').getBoundingClientRect();let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
    words.forEach(w=>{const r=w.getBoundingClientRect();if(r.width>0){x0=Math.min(x0,r.left);x1=Math.max(x1,r.right);y0=Math.min(y0,r.top);y1=Math.max(y1,r.bottom)}});
    TB=[[0,0,W,hb+4],[x0-14,y0-6,x1+14,y1+2],[sr.left-14,sr.top-10,sr.right+14,sr.bottom+8]]}
@@ -8194,7 +8192,6 @@ uniform vec2 u_light;
 uniform vec3 u_f0;
 uniform vec3 u_band;
 uniform float u_tilt;
-uniform float u_tilt1;
 uniform vec4 u_hd;
 uniform vec4 u_hl;
 uniform vec4 u_st;
@@ -8286,12 +8283,17 @@ vec3 studioHF(vec3 n, float t) {
   return pow(c, vec3(2.2)) * mix(1.55, 2.5, u_dark);
 }
 
-/* DUQ: the component's main() as a function of its frame — p and the pointer m already in its units, px one pixel, t its time */
-vec4 ribbonsAt(vec2 p, vec2 m, float px, float t, float count) {
+/* DUQ: the component's main(), framed by the band (u_band: its centre and height in device pixels) instead of the whole box */
+vec4 scene(vec2 frag) {
+  float px = 1.0 / u_band.z;
+  vec2 p = rotate((frag - u_band.xy) * px, u_tilt);
+  vec2 m = rotate((u_mouse - u_band.xy) * px, u_tilt);
+  float t = u_time;
 
   vec3 L = normalize(vec3(u_light, 0.85));
+  float count = u_count;
   float spread = mix(0.0, 0.3, clamp((count - 1.0) / 4.0, 0.0, 1.0)) + 0.08 * step(1.5, count);
-  float baseWidth = mix(0.13, 0.075, clamp((count - 1.0) / 4.0, 0.0, 1.0));
+  float baseWidth = mix(0.13, 0.075, clamp((count - 1.0) / 4.0, 0.0, 1.0)) * 0.75;   /* v287: a little thinner */
 
   vec3 col = vec3(0.0);
   float alpha = 0.0;
@@ -8370,18 +8372,6 @@ vec4 ribbonsAt(vec2 p, vec2 m, float px, float t, float count) {
   return vec4(col, alpha);
 }
 
-/* v286 «Веер»: three single ribbons out of one point (u_band: the pivot and the scale), from u_tilt to u_tilt1, the nearer over the farther */
-vec4 scene(vec2 frag) {
-  float px = 1.0 / u_band.z;
-  vec4 c = vec4(0.0);
-  for (int i = 0; i < 3; i++) {
-    float a = mix(u_tilt, u_tilt1, float(i) * 0.5);
-    vec4 r = ribbonsAt(rotate((frag - u_band.xy) * px, a), rotate((u_mouse - u_band.xy) * px, a), px, u_time + float(i) * 3.7, 1.0);
-    c = r + c * (1.0 - r.a);
-  }
-  return c;
-}
-
 /* DUQ v281: under the type the metal sinks to a shadow — the boxes of the header, the headline and the numbers (GL pixels), feathered */
 float sdb(vec2 f, vec4 b, float r) {
   vec2 c = (b.xy + b.zw) * 0.5;
@@ -8425,7 +8415,7 @@ void main() {
   catch(e){glFail=true;gl=null;if(window.console)console.warn('version 4 metal:',e&&e.message||e);return}
   gl.useProgram(prog);buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
   const ap=gl.getAttribLocation(prog,'a_position');gl.enableVertexAttribArray(ap);gl.vertexAttribPointer(ap,2,gl.FLOAT,false,0,0);
-  for(const [k,n] of [['res','u_resolution'],['time','u_time'],['count','u_count'],['iri','u_iridescence'],['pull','u_pull'],['dark','u_dark'],['mouse','u_mouse'],['light','u_light'],['f0','u_f0'],['band','u_band'],['tilt','u_tilt'],['tilt1','u_tilt1'],['hd','u_hd'],['hl','u_hl'],['st','u_st'],['fe','u_fe'],['rr','u_rr'],['lens','u_lens'],['lensK','u_lensK'],['reveal','u_reveal']])loc[k]=gl.getUniformLocation(prog,n);
+  for(const [k,n] of [['res','u_resolution'],['time','u_time'],['count','u_count'],['iri','u_iridescence'],['pull','u_pull'],['dark','u_dark'],['mouse','u_mouse'],['light','u_light'],['f0','u_f0'],['band','u_band'],['tilt','u_tilt'],['hd','u_hd'],['hl','u_hl'],['st','u_st'],['fe','u_fe'],['rr','u_rr'],['lens','u_lens'],['lensK','u_lensK'],['reveal','u_reveal']])loc[k]=gl.getUniformLocation(prog,n);
   gl.uniform3fv(loc.f0,hexLin(SM.color));
   /* v279: the Higgsfield chrome balls — the dark studio on unit 0, the white one on unit 1 */
   loc.matD=gl.getUniformLocation(prog,'u_matD');loc.matL=gl.getUniformLocation(prog,'u_matL');loc.hf=gl.getUniformLocation(prog,'u_hf');gl.uniform1i(loc.matD,0);gl.uniform1i(loc.matL,1);
@@ -8439,7 +8429,7 @@ void main() {
   gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(prog);
   gl.uniform2f(loc.res,cv.width,cv.height);gl.uniform1f(loc.time,ST*SM.speed*3+11);gl.uniform1f(loc.count,SM.ribbons);gl.uniform1f(loc.iri,SM.iridescence);
   gl.uniform1f(loc.pull,pull);gl.uniform1f(loc.dark,dark);gl.uniform2f(loc.mouse,ms.x*kx,(CB-ms.y)*ky);gl.uniform2f(loc.light,li.x,li.y);
-  gl.uniform3f(loc.band,BX*kx,(CB-BC)*ky,BH*ky);gl.uniform1f(loc.tilt,TILT);gl.uniform1f(loc.tilt1,TILT1);
+  gl.uniform3f(loc.band,W/2*kx,(CB-BC)*ky,BH*ky);gl.uniform1f(loc.tilt,TILT);
   {const bx=b=>[b[0]*kx,(CB-b[3])*ky,b[2]*kx,(CB-b[1])*ky];gl.uniform4fv(loc.hd,bx(TB[0]));gl.uniform4fv(loc.hl,bx(TB[1]));gl.uniform4fv(loc.st,bx(TB[2]));gl.uniform3f(loc.fe,(phone?40:50)*ky,(phone?60:110)*ky,(phone?40:70)*ky);gl.uniform3f(loc.rr,0,(phone?24:60)*ky,(phone?16:30)*ky)}   /* soft, rounded shadows: a straight edge showed where a ribbon left the headline's box */
   
   gl.uniform4f(loc.lens,LENS[0]*kx,(CB-LENS[1])*ky,LENS[2]*kx,LENS[3]*ky);gl.uniform1f(loc.lensK,lensK);gl.uniform1f(loc.reveal,reveal);gl.uniform1f(loc.hf,hfOk);
